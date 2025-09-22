@@ -1,0 +1,65 @@
+from django.shortcuts import render, get_object_or_404, redirect
+from django.views.generic import CreateView
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
+from .models import Ride, Booking, Profile
+from .forms import BookingForm, UserUpdateForm, ProfileUpdateForm
+
+
+def home(request):
+    rides = Ride.objects.all()
+    type_filter = request.GET.get('type')
+    park_filter = request.GET.get('park')
+
+    if type_filter:
+        rides = rides.filter(types__id=type_filter)
+    if park_filter:
+        rides = rides.filter(park__id=park_filter)
+
+    return render(request, 'ride/home.html', {'rides': rides})
+
+
+def ride_detail(request, slug):
+    ride = get_object_or_404(Ride, slug=slug)
+    sessions = ride.sessions.order_by('start_time')
+    return render(request, 'ride/ride_detail.html', {'ride': ride, 'sessions': sessions})
+
+
+class BookingCreateView(LoginRequiredMixin, CreateView):
+    model = Booking
+    form_class = BookingForm
+    template_name = 'ride/booking_form.html'
+    success_url = reverse_lazy('ride:my_bookings')
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+
+
+@login_required
+def my_bookings(request):
+    bookings = Booking.objects.filter(user=request.user).select_related('session__ride')
+    return render(request, 'ride/my_bookings.html', {'bookings': bookings})
+
+
+@login_required
+def profile(request):
+    # если профиль отсутствует — создаём
+    profile, created = Profile.objects.get_or_create(user=request.user)
+
+    if request.method == 'POST':
+        u_form = UserUpdateForm(request.POST, instance=request.user)
+        p_form = ProfileUpdateForm(request.POST, request.FILES, instance=profile)
+        if u_form.is_valid() and p_form.is_valid():
+            u_form.save()
+            p_form.save()
+            return redirect('ride:profile')
+    else:
+        u_form = UserUpdateForm(instance=request.user)
+        p_form = ProfileUpdateForm(instance=profile)
+
+    return render(request, 'ride/profile.html', {
+        'u_form': u_form,
+        'p_form': p_form
+    })
