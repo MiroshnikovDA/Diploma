@@ -1,0 +1,100 @@
+body {
+    background: #0d0d0d;
+    color: #e0e0e0;
+    font-family: 'Orbitron', sans-serif;
+}
+
+/* Навбар */
+.navbar {
+    background: #111 !important;
+    border-bottom: 2px solid #00e6ff;
+}
+.navbar-brand, .nav-link {
+    color: #00e6ff !important;
+    transition: color 0.3s;
+}
+.nav-link:hover {
+    color: #fff !important;
+}
+
+/* Карточки */
+.futuristic-card {
+    background: linear-gradient(145deg, #1a1a1a, #111);
+    border: 1px solid #00e6ff;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.futuristic-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 20px rgba(0, 230, 255, 0.5);
+}
+
+.futuristic-btn {
+    background: #00e6ff;
+    color: #0d0d0d;
+    border: none;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+.futuristic-btn:hover {
+    background: #0099cc;
+    color: #fff;
+}
+
+/* Изображения в карточках */
+.ride-img {
+    height: 220px;
+    object-fit: cover;
+}
+
+/* ====== Бронирования в личном кабинете (вариант с карточками) ====== */
+.booking-list .list-group-item {
+    background: linear-gradient(135deg, #111, #1a1a1a);
+    color: #e0f7ff;
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    margin-bottom: 10px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+.booking-list .list-group-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.8), 0 0 40px rgba(0, 212, 255, 0.5);
+}
+.booking-list strong {
+    color: #00d4ff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.1rem;
+}
+.booking-list small {
+    color: #a0c4ff;
+    font-size: 0.9rem;
+}
+.booking-list .badge {
+    background: linear-gradient(90deg, #00d4ff, #007bff);
+    font-size: 0.9rem;
+    padding: 10px;
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.7);
+}
+
+/* ====== Таблицы (вариант со списком бронирований в таблице) ====== */
+.table {
+    color: #f0faff; /* светлее текст */
+    border-color: rgba(0, 230, 255, 0.4);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+.table th {
+    color: #ffffff;
+    font-weight: 600;
+    background: rgba(0, 230, 255, 0.1);
+    border-bottom: 2px solid #00e6ff;
+}
+.table td {
+    color: #f8faff;
+    background: rgba(20, 20, 20, 0.85);
+}
+.table-hover tbody tr:hover {
+    background: rgba(0, 230, 255, 0.2);
+    transition: background 0.3s ease;
+}

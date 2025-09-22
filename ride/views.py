@@ -3,6 +3,8 @@ from django.views.generic import CreateView
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
+from django.db import IntegrityError, transaction
+
 from .models import Ride, Booking, Profile
 from .forms import BookingForm, UserUpdateForm, ProfileUpdateForm
 
@@ -34,18 +36,25 @@ class BookingCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.user = self.request.user
-        return super().form_valid(form)
+        try:
+            with transaction.atomic():
+                return super().form_valid(form)
+        except IntegrityError:
+            # Если бронь уже существует, увеличиваем количество
+            booking = Booking.objects.get(user=self.request.user, session=form.instance.session)
+            booking.quantity += form.instance.quantity
+            booking.save()
+            return redirect(self.success_url)
 
 
 @login_required
 def my_bookings(request):
-    bookings = Booking.objects.filter(user=request.user).select_related('session__ride')
+    bookings = Booking.objects.filter(user=request.user).select_related('session__ride', 'session__park')
     return render(request, 'ride/my_bookings.html', {'bookings': bookings})
 
 
 @login_required
 def profile(request):
-    # если профиль отсутствует — создаём
     profile, created = Profile.objects.get_or_create(user=request.user)
 
     if request.method == 'POST':
@@ -59,7 +68,11 @@ def profile(request):
         u_form = UserUpdateForm(instance=request.user)
         p_form = ProfileUpdateForm(instance=profile)
 
+    # Все бронирования текущего пользователя
+    bookings = Booking.objects.filter(user=request.user).select_related('session__ride', 'session__park')
+
     return render(request, 'ride/profile.html', {
         'u_form': u_form,
-        'p_form': p_form
+        'p_form': p_form,
+        'bookings': bookings,
     })

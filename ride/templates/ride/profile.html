@@ -1,0 +1,87 @@
+{% extends "ride/base.html" %}
+{% load static %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h2 class="mb-4">Личный кабинет</h2>
+
+  <div class="row align-items-center">
+    <div class="col-md-4 text-center">
+      {% if user.profile.avatar %}
+        <img src="{{ user.profile.avatar.url }}" class="img-thumbnail rounded-circle shadow" alt="Аватар" style="max-width: 200px;">
+      {% else %}
+        <img src="{% static 'img/default-avatar.png' %}" class="img-thumbnail rounded-circle shadow" alt="Аватар по умолчанию" style="max-width: 200px;">
+      {% endif %}
+    </div>
+
+    <div class="col-md-8">
+      <form method="POST" enctype="multipart/form-data" class="p-3 border rounded shadow-sm bg-light">
+        {% csrf_token %}
+        <div class="mb-3">
+          {{ u_form.username.label_tag }}
+          {{ u_form.username }}
+        </div>
+        <div class="mb-3">
+          {{ u_form.email.label_tag }}
+          {{ u_form.email }}
+        </div>
+        <div class="mb-3">
+          {{ p_form.avatar.label_tag }}
+          {{ p_form.avatar }}
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Сохранить изменения</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+<hr class="my-4">
+
+<h3 class="mb-3">Мои брони</h3>
+
+{% if bookings %}
+  <ul class="list-group">
+    {% for booking in bookings %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <strong>{{ booking.session.ride.title }}</strong><br>
+          <small>
+            Парк: {{ booking.session.park.name }}<br>
+            Дата: {{ booking.session.start_time|date:"d.m.Y H:i" }}<br>
+            Количество: {{ booking.quantity }}<br>
+            Статус: {{ booking.get_status_display }}
+          </small>
+        </div>
+        <span class="badge bg-primary rounded-pill">{{ booking.session.price }} ₽</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-muted">У вас пока нет броней.</p>
+{% endif %}
+
+<h3 class="mb-3">Мои брони</h3>
+
+{% if bookings %}
+  <ul class="list-group booking-list">
+    {% for booking in bookings %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <strong>{{ booking.session.ride.title }}</strong><br>
+          <small>
+            Парк: {{ booking.session.park.name }}<br>
+            Дата: {{ booking.session.start_time|date:"d.m.Y H:i" }}<br>
+            Количество: {{ booking.quantity }}<br>
+            Статус: {{ booking.get_status_display }}
+          </small>
+        </div>
+        <span class="badge rounded-pill">{{ booking.session.price }} ₽</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-muted">У вас пока нет броней.</p>
+{% endif %}

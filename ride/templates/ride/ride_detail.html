@@ -1,0 +1,80 @@
+{% extends 'ride/base.html' %}
+
+{% block title %}{{ ride.title }} — Подробности{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row">
+    <div class="col-md-6">
+      {% if ride.image %}
+        <img src="{{ ride.image.url }}" class="img-fluid rounded-3 shadow futuristic-img" alt="{{ ride.title }}">
+      {% endif %}
+    </div>
+    <div class="col-md-6">
+      <h2 class="fw-bold" style="color:#00e6ff; text-shadow:0 0 10px #0ff;">{{ ride.title }}</h2>
+      <p class="mt-3">{{ ride.description }}</p>
+
+      {% if ride.park %}
+        <p><strong>Парк:</strong> {{ ride.park.name }}</p>
+      {% endif %}
+
+      {% if ride.developers.all %}
+        <p><strong>Производитель:</strong>
+          {% for dev in ride.developers.all %}
+            {{ dev.company_name }}{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        </p>
+      {% endif %}
+
+      {% if ride.types.all %}
+        <p><strong>Тип:</strong>
+          {% for t in ride.types.all %}
+            {{ t.name }}{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        </p>
+      {% endif %}
+
+      {% if ride.passengers.all %}
+        <p><strong>Для:</strong>
+          {% for p in ride.passengers.all %}
+            {{ p.name }}{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        </p>
+      {% endif %}
+
+      <a href="{% url 'ride:booking_create' %}" class="btn btn-lg futuristic-btn mt-4">🎟 Забронировать</a>
+    </div>
+  </div>
+
+  <hr class="my-5" style="border-color:#00e6ff;">
+
+  <h3 class="text-center" style="color:#00e6ff;">Сеансы</h3>
+  {% if sessions %}
+    <ul class="list-group futuristic-list mt-3">
+      {% for session in sessions %}
+        <li class="list-group-item bg-dark text-light">
+          {{ session.start_time|date:"d.m.Y H:i" }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted text-center">Нет доступных сеансов.</p>
+  {% endif %}
+</div>
+
+<style>
+  .futuristic-img {
+    box-shadow: 0 0 20px #00e6ff88;
+    border: 2px solid #00e6ff44;
+  }
+  .futuristic-list .list-group-item {
+    border: 1px solid #00e6ff33;
+    margin-bottom: 5px;
+    border-radius: 10px;
+  }
+  .futuristic-list .list-group-item:hover {
+    background: #1a1a3a;
+    box-shadow: 0 0 12px #00e6ff55;
+  }
+</style>
+{% endblock %}
