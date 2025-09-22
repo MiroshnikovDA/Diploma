@@ -5,7 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.db import IntegrityError, transaction
 
-from .models import Ride, Booking, Profile
+from .models import Ride, Booking, Profile, Park, Developer, Type
 from .forms import BookingForm, UserUpdateForm, ProfileUpdateForm
 
 
@@ -76,3 +76,25 @@ def profile(request):
         'p_form': p_form,
         'bookings': bookings,
     })
+
+
+def home(request):
+    rides = Ride.objects.all()
+    type_filter = request.GET.get('type')
+    park_filter = request.GET.get('park')
+    developer_filter = request.GET.get('developer')
+
+    if type_filter:
+        rides = rides.filter(types__id=type_filter)
+    if park_filter:
+        rides = rides.filter(park__id=park_filter)
+    if developer_filter:
+        rides = rides.filter(developers__id=developer_filter)
+
+    context = {
+        'rides': rides,
+        'parks': Park.objects.all(),
+        'types': Type.objects.all(),
+        'developers': Developer.objects.all(),
+    }
+    return render(request, 'ride/home.html', context)
